@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xarıbülbül Hotel Rezervasiya</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family:'Arial',sans-serif; margin:0; padding:0; background:linear-gradient(135deg,#f8f4f0,#e8e2dd);}
+header { 
+  background:linear-gradient(90deg,#1a237e,#3f51b5); 
+  color:#fff; 
+  text-align:center; 
+  padding:20px 10px; 
+  border-bottom-left-radius:20px; 
+  border-bottom-right-radius:20px; 
+  box-shadow:0 4px 15px rgba(0,0,0,0.2); 
+  display:flex; 
+  align-items:center; 
+  justify-content:center; 
+  flex-direction:column; 
+  flex-wrap:wrap;
+}
+header img { height:70px; margin-bottom:8px;}
+header h1 { font-size:28px; font-weight:bold; margin:0;}
+header p { font-size:16px; margin-top:4px; color:#ffd700; font-style:italic;}
+.container { max-width:950px; margin:20px auto; padding:0 15px;}
+.reserve-box { background:white; margin-top:30px; padding:25px; border-radius:20px; box-shadow:0 8px 25px rgba(0,0,0,0.1); transition:0.3s; width:100%;}
+.reserve-box:hover { box-shadow:0 12px 35px rgba(0,0,0,0.15);}
+input, select, textarea, button { width:100%; padding:14px; margin:10px 0; border:1px solid #ccc; border-radius:12px; font-size:16px; font-family:Arial,sans-serif;}
+textarea { resize:none;}
+button { padding:14px 20px; font-size:16px; border:none; border-radius:12px; cursor:pointer; transition:0.3s;}
+button[type="submit"] { width:100%; padding:16px; font-size:18px; background:#1a237e; color:white; margin-top:10px; font-weight:bold;}
+button[type="submit"]:hover { background:#3f51b5;}
+.calc-btn { background:linear-gradient(90deg,#ff9800,#fbc02d); color:white; margin-top:10px; width:100%; font-weight:bold;}
+.calc-btn:hover { background:linear-gradient(90deg,#f57c00,#ffa000);}
+.room-choice { background:white; padding:18px; border-radius:15px; margin:10px 0; box-shadow:0 5px 15px rgba(0,0,0,0.08); cursor:pointer; transition:0.3s; font-weight:600; width:100%;}
+.room-choice:hover { background:#dfe4ff;}
+.room-choice.selected { background:#8e2de2; color:#fff; font-weight:bold;}
+.price-box { background:#f0f4ff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:600; color:#1a237e; text-align:center;}
+.note { font-size:14px; color:#555; margin-top:15px; background:#fefefe; padding:12px; border-left:4px solid #1a237e; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+.checkbox-label { display:flex; align-items:center; font-size:14px; cursor:pointer;}
+.checkbox-label input { margin-right:6px;}
+#thankYouMessage { display:none; margin-top:20px; padding:20px; background:#e8f5e9; border-left:4px solid #43a047; border-radius:12px; font-size:16px; text-align:center;}
+
+@media (max-width: 600px) {
+  header h1 { font-size:22px; }
+  header p { font-size:14px; }
+  input, select, textarea, button { padding:10px; font-size:14px; }
+  button[type="submit"] { font-size:16px; padding:12px; }
+  .reserve-box { padding:15px; margin:15px 0; }
+  .room-choice { padding:15px; margin:8px 0; }
+  .price-box { padding:10px; font-size:14px; }
+  .note { flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://i.ibb.co/n8QHVSZh/logo.png" alt="Hotel Logo">
+  <h1>Xarıbülbül Hotel</h1>
+  <p>Şuşaya xoş gəlmisiniz 🌸</p>
+</header>
+
+<div class="container">
+
+<div class="reserve-box">
+<h3>Tarix və Qonaq sayı</h3>
+<label>Giriş tarixi</label>
+<input type="date" id="checkIn" required>
+<label>Çıxış tarixi</label>
+<input type="date" id="checkOut" required>
+<label>Böyük (12+ yaş)</label>
+<input type="number" id="adults" value="1" min="1">
+<label>Uşaq (0–6 yaş)</label>
+<input type="number" id="childFree" value="0" min="0">
+<label>Uşaq (7–12 yaş)</label>
+<input type="number" id="childHalf" value="0" min="0">
+<label>Otaq sayı</label>
+<select id="roomCount">
+<option value="1">1 Otaq</option>
+<option value="2">2 Otaq</option>
+<option value="3">3 Otaq</option>
+<option value="4">4 Otaq</option>
+</select>
+<button class="calc-btn" onclick="calculatePrices()">💰 Qiyməti hesabla</button>
+</div>
+
+<div id="roomsSection" style="display:none; margin-top:20px;">
+<h3>Mövcud otaqlar və qiymətlər</h3>
+<div class="room-choice" onclick="selectRoom('Standart Otaq', this)">Standart otaq – <span id="stdPrice"></span> AZN</div>
+<div class="room-choice" onclick="selectRoom('Suite', this)">Suite – <span id="suitePrice"></span> AZN</div>
+<div class="room-choice" onclick="selectRoom('King Suite', this)">King Suite – <span id="kingPrice"></span> AZN</div>
+</div>
+
+<div class="reserve-box" id="reserveForm" style="display:none; margin-top:20px;">
+<h3>Rezervasiya Formu</h3>
+<form id="bookingForm" onsubmit="sendEmail(event)">
+<label>Ad və Soyad</label>
+<input type="text" id="name" placeholder="Ad və Soyad" required>
+<label>Telefon</label>
+<input type="tel" id="phone" placeholder="Telefon nömrəniz" required>
+<label>Email</label>
+<input type="email" id="email" placeholder="Email" required>
+<label>Seçilmiş otaq</label>
+<input type="text" id="roomField" readonly required>
+<div class="price-box">Ümumi qiymət: <span id="totalPrice">0</span> AZN</div>
+<div class="note">
+<label class="checkbox-label"><input type="checkbox" id="confirm" required> ✔ Təsdiqləyirəm</label>
+</div>
+<button type="submit">Rezervasiya et ✅</button>
+</form>
+<div id="thankYouMessage">Təşəkkür edirik! 🎉 Rezervasiyanız qeydə alındı. Sizə ən qısa zamanda əlaqə saxlanılacaq.</div>
+</div>
+
+</div>
+
+<script>
+function isWeekend(date){
+    let day = date.getDay();
+    return (day === 5 || day === 6);
+}
+
+function calculatePrices(){
+    let adults = parseInt(document.getElementById("adults").value)||0;
+    let childHalf = parseInt(document.getElementById("childHalf").value)||0;
+    let checkIn = new Date(document.getElementById("checkIn").value);
+    let checkOut = new Date(document.getElementById("checkOut").value);
+    let roomCount = parseInt(document.getElementById("roomCount").value)||1;
+    
+    if(adults<=0){alert("Zəhmət olmasa qonaq sayını daxil edin!"); return;}
+    if(checkIn >= checkOut){alert("Giriş tarixi çıxış tarixindən böyük ola bilməz!"); return;}
+
+    let totalDays = Math.ceil((checkOut - checkIn)/(1000*60*60*24));
+    let stdTotal=0, suiteTotal=0, kingTotal=0;
+
+    for(let i=0;i<totalDays;i++){
+        let currentDate = new Date(checkIn);
+        currentDate.setDate(checkIn.getDate()+i);
+        let weekend = isWeekend(currentDate);
+
+        // Standart otaq
+        if(!weekend){ 
+            if(adults === 1) stdTotal += 108 + (childHalf*15);
+            else if(adults === 2) stdTotal += 138 + (childHalf*15);
+        } else { 
+            if(adults === 1) stdTotal += 120 + (childHalf*15);
+            else if(adults === 2) stdTotal += 150 + (childHalf*15);
+        }
+
+        // Suite
+        if(!weekend){
+            if(adults === 1) suiteTotal += 200 + (childHalf*15);
+            else if(adults === 2) suiteTotal += 210 + (childHalf*15);
+        } else {
+            if(adults === 1) suiteTotal += 250 + (childHalf*15);
+            else if(adults === 2) suiteTotal += 300 + (childHalf*15);
+        }
+
+        // King Suite
+        if(!weekend){
+            if(adults === 1) kingTotal += 300 + (childHalf*15);
+            else if(adults === 2) kingTotal += 310 + (childHalf*15);
+        } else {
+            if(adults === 1) kingTotal += 350 + (childHalf*15);
+            else if(adults === 2) kingTotal += 400 + (childHalf*15);
+        }
+    }
+
+    stdTotal *= roomCount;
+    suiteTotal *= roomCount;
+    kingTotal *= roomCount;
+
+    document.getElementById("stdPrice").innerText = stdTotal;
+    document.getElementById("suitePrice").innerText = suiteTotal;
+    document.getElementById("kingPrice").innerText = kingTotal;
+    document.getElementById("roomsSection").style.display="block";
+}
+
+function selectRoom(name,element){
+  document.querySelectorAll('.room-choice').forEach(el=>el.classList.remove('selected'));
+  element.classList.add('selected');
+  let price=0;
+  if(name==="Standart Otaq") price=document.getElementById("stdPrice").innerText;
+  if(name==="Suite") price=document.getElementById("suitePrice").innerText;
+  if(name==="King Suite") price=document.getElementById("kingPrice").innerText;
+  document.getElementById("roomField").value=name;
+  document.getElementById("totalPrice").innerText=price;
+  document.getElementById("reserveForm").style.display="block";
+}
+
+function sendEmail(event){
+  event.preventDefault();
+  if(!document.getElementById("confirm").checked){alert("Rezervasiyanı təsdiqləyin!"); return;}
+
+  let name=document.getElementById("name").value;
+  let phone=document.getElementById("phone").value;
+  let email=document.getElementById("email").value;
+  let checkIn=document.getElementById("checkIn").value;
+  let checkOut=document.getElementById("checkOut").value;
+  let adults=document.getElementById("adults").value;
+  let childFree=document.getElementById("childFree").value;
+  let childHalf=document.getElementById("childHalf").value;
+  let roomCount=document.getElementById("roomCount").value;
+  let room=document.getElementById("roomField").value;
+  let price=document.getElementById("totalPrice").innerText;
+
+  if(!name || !phone || !email || !room){alert("Zəhmət olmasa bütün sahələri doldurun və otaq seçin!"); return;}
+
+  let subject="Yeni Rezervasiya - Xarıbülbül Hotel";
+  let body=`Ad: ${name}%0ATelefon: ${phone}%0AEmail: ${email}%0AGiriş tarixi: ${checkIn}%0AÇıxış tarixi: ${checkOut}%0ABöyük: ${adults}%0AUşaq (0-6): ${childFree}%0AUşaq (7-12): ${childHalf}%0AOtaq sayı: ${roomCount}%0ASeçilmiş otaq: ${room}%0AÜmumi qiymət: ${price}`;
+
+  window.location.href=`mailto:elekberovnihad617@gmail.com?subject=${subject}&body=${body}`;
+
+  document.getElementById("bookingForm").style.display="none";
+  document.getElementById("thankYouMessage").style.display="block";
+}
+</script>
+
+</body>
+</html>
